@@ -12,15 +12,21 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Install Ninja & Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libsdl2-dev libopenal-dev
+
       - name: Setup NDK & CMake
+        id: ndk
         uses: nttld/setup-ndk@v1
         with:
           ndk-version: r26d
 
       - name: Configure and Build for ARM64
         run: |
-          cmake -B build-android \
-            -DCMAKE_TOOLCHAIN_FILE=$NDK_ROOT/build/cmake/android.toolchain.cmake \
+          cmake -B build-android -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE=${{ steps.ndk.outputs.ndk-path }}/build/cmake/android.toolchain.cmake \
             -DANDROID_ABI=arm64-v8a \
             -DANDROID_PLATFORM=android-24 \
             -DCMAKE_BUILD_TYPE=Release
